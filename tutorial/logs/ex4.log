@@ -1,0 +1,83 @@
+[env] JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot
+[env] SOLR_DIR=C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0
+
+======================================================================
+Re-create the films collection (_default configset)
+======================================================================
+GET http://localhost:8983/solr/admin/collections?action=DELETE&name=films
+GET http://localhost:8983/solr/admin/configs?action=DELETE&name=films
+GET http://localhost:8983/solr/admin/collections?action=CREATE&name=films&numShards=1&replicationFactor=1
+
+======================================================================
+Schema changes BEFORE indexing
+======================================================================
+POST http://localhost:8983/solr/films/schema
+  body: {"add-field": [{"name": "name", "type": "text_general", "multiValued": false, "stored": true}, {"name": "initial_release_date", "type": "pdate", "stored": true}]}
+
+======================================================================
+Index example/films/films.json (1100 films)
+======================================================================
+  indexed 1100 films
+
+======================================================================
+Warm-up: name:batman
+======================================================================
+GET http://localhost:8983/solr/films/query?q=name%3Abatman&fl=id%2Cname
+  numFound = 4
+   - name=Batman Begins
+   - name=Batman: Dead End
+   - name=Batman: Mystery of the Batwoman
+   - name=Batman Beyond: Return of the Joker
+
+======================================================================
+Superhero movies:  fq=genre:"Superhero movie"
+======================================================================
+GET http://localhost:8983/solr/films/query?q=%2A%3A%2A&fq=genre%3A%22Superhero+movie%22&fl=name
+  numFound = 12
+   - name=300
+   - name=Ant-Man
+   - name=Batman Beyond: Return of the Joker
+   - name=Batman: Mystery of the Batwoman
+   - name=Blade: Trinity
+
+======================================================================
+Baseline search 'harry potter' (default lucene parser, q.op=OR)
+======================================================================
+GET http://localhost:8983/solr/films/query?q=name%3Aharry+potter&fl=name%2Cscore
+  numFound = 5
+   - name=Dumb &amp; Dumberer: When Harry Met Lloyd, score=1.423022
+   - name=Harry Potter and the Chamber of Secrets, score=1.423022
+   - name=Harry Potter and the Goblet of Fire, score=1.423022
+   - name=Harry Potter and the Half-Blood Prince, score=1.423022
+   - name=Harry Potter and the Order of the Phoenix, score=1.3019571
+  ^ 'Dumb & Dumberer: When Harry Met Lloyd' sneaks in: OR matches just 'harry'.
+
+======================================================================
+Define two ParamSets via the Request Parameters API
+======================================================================
+POST http://localhost:8983/solr/films/config/params
+  body: {"set": {"algo_a": {"defType": "dismax", "qf": "name"}, "algo_b": {"defType": "dismax", "qf": "name", "mm": "100%"}}}
+dict_keys(['algo_a', 'algo_b'])
+
+======================================================================
+Algorithm A  (useParams=algo_a): dismax over name
+======================================================================
+GET http://localhost:8983/solr/films/query?q=harry+potter&useParams=algo_a&fl=name%2Cscore
+  numFound = 5
+   - name=Harry Potter and the Chamber of Secrets, score=2.8999307
+   - name=Harry Potter and the Goblet of Fire, score=2.8999307
+   - name=Harry Potter and the Half-Blood Prince, score=2.8999307
+   - name=Harry Potter and the Order of the Phoenix, score=2.6532168
+   - name=Dumb &amp; Dumberer: When Harry Met Lloyd, score=1.423022
+
+======================================================================
+Algorithm B  (useParams=algo_b): dismax + mm=100% (ALL words must match)
+======================================================================
+GET http://localhost:8983/solr/films/query?q=harry+potter&useParams=algo_b&fl=name%2Cscore
+  numFound = 4
+   - name=Harry Potter and the Chamber of Secrets, score=2.8999307
+   - name=Harry Potter and the Goblet of Fire, score=2.8999307
+   - name=Harry Potter and the Half-Blood Prince, score=2.8999307
+   - name=Harry Potter and the Order of the Phoenix, score=2.6532168
+
+Same client query, different behaviour - only the useParams value changed.

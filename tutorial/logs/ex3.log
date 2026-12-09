@@ -1,0 +1,156 @@
+[env] JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot
+[env] SOLR_DIR=C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0
+=== 1. Start the external Tika server on port 9998 (background) ===
+Tika started (PID 1342, log: downloads/tika.log)
+=== 2. Restart BOTH cluster nodes with the extraction module enabled ===
+Stopping Solr process 7448 running on port 7574
+Waiting up to 180 seconds for process 7448 to exit
+Stopping Solr process 14512 running on port 8983
+Waiting up to 180 seconds for process 14512 to exit
+OpenJDK 64-Bit Server VM warning: JVM cannot use large page memory because it does not have enough privilege to lock pages in memory.
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+Waiting up to 180 seconds to see Solr running on port 8983
+Started Solr server on port 8983. Happy searching!
+
+OpenJDK 64-Bit Server VM warning: JVM cannot use large page memory because it does not have enough privilege to lock pages in memory.
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+Waiting up to 180 seconds to see Solr running on port 7574
+Started Solr server on port 7574. Happy searching!
+
+Waiting up to 180 seconds to see Solr running on port 8983
+Started Solr server on port 8983. Happy searching!
+
+=== 3. Create our own collection ===
+Neither --solr-connection, --zk-host or --solr-url parameters, nor SOLR_CONNECTION, ZK_HOST env var provided, so assuming solr url is http://localhost:8983.
+Neither --solr-connection, --zk-host or --solr-url parameters, nor SOLR_CONNECTION, ZK_HOST env var provided, so assuming solr url is http://localhost:8983.
+Neither --solr-connection, --zk-host or --solr-url parameters, nor SOLR_CONNECTION, ZK_HOST env var provided, so assuming solr url is http://localhost:8983.
+WARNING: Using _default configset. Data driven schema functionality is enabled by default, which is
+         NOT RECOMMENDED for production use.
+
+         To turn it off:
+            curl http://localhost:8983/solr/localDocs/config -d '{"set-user-property": {"update.autoCreateFields":"false"}}'
+         Or:
+            bin/solr config -c localDocs -s http://localhost:8983 --action set-user-property --property update.autoCreateFields --value false
+WARN  - 2026-12-08 22:24:50.548; org.apache.solr.common.cloud.SolrZkClient; Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+WARN  - 2026-12-08 22:24:50.565; org.apache.solr.common.cloud.SolrZkClient; Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+Created collection 'localDocs' with 2 shard(s), 2 replica(s) with config-set 'localDocs'
+=== 4. Register the /update/extract handler (Config API) ===
+
+======================================================================
+Add request handler /update/extract -> ExtractingRequestHandler (talks to Tika)
+======================================================================
+POST http://localhost:8983/solr/localDocs/config
+  body: {"update-requesthandler": {"name": "/update/extract", "class": "solr.extraction.ExtractingRequestHandler", "tikaserver.url": "http://localhost:9998", "defaults": {"lowernames": "true", "captureAttr": 
+
+======================================================================
+Copy Tika's `content` field into `_text_` (the default search field)
+======================================================================
+POST http://localhost:8983/solr/localDocs/schema
+  body: {"add-field": {"name": "content", "type": "text_general", "multiValued": true, "stored": true}}
+POST http://localhost:8983/solr/localDocs/schema
+  body: {"add-copy-field": {"source": "content", "dest": "_text_"}}
+=== 5. Index a folder of our own files (lecture PDF, notes, html, md) ===
+Posting files to [base] url http://localhost:8983/solr/localDocs/update...
+Entering auto mode. File endings considered are pdf,html,txt,md
+Entering recursive mode, max depth=1, delay=0s
+Indexing directory C:\Users\DELL\Desktop\VibeCoding\WebMining\code\ex3_diy\sample_docs (5 files, depth=0)
+POSTing file inverted_index.md (application/octet-stream) to [base]/extract
+POSTing file sample.html (text/html) to [base]/extract
+POSTing file solr-word.pdf (application/pdf) to [base]/extract
+POSTing file web_mining_notes.txt (text/plain) to [base]/extract
+POSTing file Web_mining_week3.pdf (application/pdf) to [base]/extract
+5 files indexed.
+COMMITting Solr index changes to http://localhost:8983/solr/localDocs/update...
+Time spent: 0:00:13.992
+=== 6. Search, update and delete ===
+
+======================================================================
+What got indexed?  (Tika extracted text + metadata into fields)
+======================================================================
+GET http://localhost:8983/solr/localDocs/select?q=%2A%3A%2A&fl=id%2Ccontent_type&rows=20
+   - inverted_index.md | application/octet-stream
+   - sample.html | text/html
+   - solr-word.pdf | application/pdf
+   - web_mining_notes.txt | text/plain
+   - Web_mining_week3.pdf | application/pdf
+  numFound = 5
+
+======================================================================
+Full-text search INSIDE the lecture PDF:  q=SolrCloud
+======================================================================
+GET http://localhost:8983/solr/localDocs/select?q=SolrCloud&fl=id%2Ccontent_type%2Ctitle%2Cscore
+  numFound = 1
+   - id=C:\Users\DELL\Desktop\VibeCoding\WebMining\code\ex3_diy\sample_docs\Web_mining_week3.pdf, content_type=['application/pdf', 'application/pdf']
+
+======================================================================
+Search the notes:  q="inverted index"
+======================================================================
+GET http://localhost:8983/solr/localDocs/select?q=%22inverted+index%22&fl=id%2Ccontent_type%2Ctitle%2Cscore
+  numFound = 2
+   - id=C:\Users\DELL\Desktop\VibeCoding\WebMining\code\ex3_diy\sample_docs\web_mining_notes.txt
+   - id=C:\Users\DELL\Desktop\VibeCoding\WebMining\code\ex3_diy\sample_docs\inverted_index.md
+
+======================================================================
+Facet on content type (content_type_str = exact string copy of the text field)
+======================================================================
+GET http://localhost:8983/solr/localDocs/select?q=%2A%3A%2A&rows=0&facet=true&facet.field=content_type_str
+    application/pdf                               2
+    application/octet-stream                      1
+    text/html                                     1
+    text/html; charset=ISO-8859-1                 1
+    text/markdown; charset=ISO-8859-1             1
+    text/plain                                    1
+    text/plain; charset=ISO-8859-1                1
+
+======================================================================
+UPDATE: add a document by hand, then overwrite it (same id = replace)
+======================================================================
+POST http://localhost:8983/solr/localDocs/update?commit=true
+  body: [{"id": "manual-1", "title": "Version 1", "_text_": "draft"}]
+GET http://localhost:8983/solr/localDocs/select?q=id%3Amanual-1&fl=id%2Ctitle
+  numFound = 1
+   - id=manual-1, title=Version 1
+POST http://localhost:8983/solr/localDocs/update?commit=true
+  body: [{"id": "manual-1", "title": "Version 2 (replaced)"}]
+GET http://localhost:8983/solr/localDocs/select?q=id%3Amanual-1&fl=id%2Ctitle
+  numFound = 1
+   - id=manual-1, title=Version 2 (replaced)
+
+======================================================================
+Atomic update: change ONE field without resending the doc
+======================================================================
+POST http://localhost:8983/solr/localDocs/update?commit=true
+  body: [{"id": "manual-1", "title": {"set": "Version 3 (atomic)"}}]
+GET http://localhost:8983/solr/localDocs/select?q=id%3Amanual-1&fl=id%2Ctitle
+  numFound = 1
+   - id=manual-1, title=Version 3 (atomic)
+
+======================================================================
+DELETE by id
+======================================================================
+POST http://localhost:8983/solr/localDocs/update?commit=true
+  body: {"delete": {"id": "manual-1"}}
+  numFound for id:manual-1 = 0
+
+======================================================================
+DELETE by query: every plain-text file  ({!prefix f=content_type_str}text/plain)
+======================================================================
+POST http://localhost:8983/solr/localDocs/update?commit=true
+  body: {"delete": {"query": "{!prefix f=content_type_str}text/plain"}}
+  docs before=5 after=4
+
+======================================================================
+Re-index one file directly through /update/extract (what bin/solr post does)
+======================================================================
+POST /update/extract  web_mining_notes.txt -> HTTP 200
+GET http://localhost:8983/solr/localDocs/select?q=PageRank&fl=id
+  numFound = 1
+   - id=notes-reindexed
+
+(The tutorial's 'delete everything' is:  {"delete": {"query": "*:*"}}  - not run here,
+ so the collection stays available for screenshots.)
+Done (ex3)

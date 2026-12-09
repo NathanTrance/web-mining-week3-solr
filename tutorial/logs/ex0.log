@@ -1,0 +1,84 @@
+[env] JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot
+[env] SOLR_DIR=C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0
+
+=== Launch Solr (bin/solr start) - skipped if Solr is already up ===
+OpenJDK 64-Bit Server VM warning: JVM cannot use large page memory because it does not have enough privilege to lock pages in memory.
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+Waiting up to 180 seconds to see Solr running on port 8983
+Started Solr server on port 8983. Happy searching!
+
+
+=== Optional: add a second node on port 8984 that joins the same ZooKeeper ===
+    "/c/Users/DELL/Desktop/VibeCoding/WebMining/solr/solr-10.1.0/bin/solr.cmd" start -z localhost:9983 -p 8984
+
+
+======================================================================
+Step 1 - Create a collection (V2 API: POST /api/collections)
+======================================================================
+  collection 'techproducts' already exists - deleting it so the run is repeatable
+GET http://localhost:8983/solr/admin/collections?action=DELETE&name=techproducts
+POST http://localhost:8983/api/collections
+  body: {"name": "techproducts", "numShards": 1, "replicationFactor": 1}
+  -> {'status': 0, 'QTime': 1863}
+
+======================================================================
+Step 2 - Define a schema (Schema API: add-field)
+======================================================================
+POST http://localhost:8983/solr/techproducts/schema
+  body: {"add-field": [{"name": "name", "type": "text_general", "multiValued": false}, {"name": "cat", "type": "string", "multiValued": true}, {"name": "manu", "type": "string"}, {"name": "features", "type": 
+  added 9 fields
+
+======================================================================
+Step 3 - Index documents (one doc, then a batch of two)
+======================================================================
+POST http://localhost:8983/api/collections/techproducts/update
+  body: {"id": "978-0641723445", "cat": ["book", "hardcover"], "name": "The Lightning Thief", "author": "Rick Riordan", "series_t": "Percy Jackson and the Olympians", "sequence_i": 1, "genre_s": "fantasy", "i
+POST http://localhost:8983/api/collections/techproducts/update
+  body: [{"id": "978-0641723445", "cat": ["book", "hardcover"], "name": "The Lightning Thief", "author": "Rick Riordan", "series_t": "Percy Jackson and the Olympians", "sequence_i": 1, "genre_s": "fantasy", "
+
+======================================================================
+Step 3b - Search right after indexing (before our explicit commit)
+======================================================================
+GET http://localhost:8983/solr/techproducts/select?q=%2A%3A%2A
+  numFound = 2
+   - id=978-0641723445, name=The Lightning Thief
+   - id=978-1423103349, name=The Sea of Monsters
+
+======================================================================
+Step 4 - Index a whole file (books.json) and COMMIT
+======================================================================
+POST http://localhost:8983/api/collections/techproducts/update?commit=true
+  body: [{"id": "978-0641723445", "cat": ["book", "hardcover"], "name": "The Lightning Thief", "author": "Rick Riordan", "series_t": "Percy Jackson and the Olympians", "sequence_i": 1, "genre_s": "fantasy", "
+  posted 4 books from example/exampledocs/books.json
+
+======================================================================
+Step 5 - Turn on auto-commit every 15 s (Config API)
+======================================================================
+POST http://localhost:8983/api/collections/techproducts/config
+  body: {"set-property": {"updateHandler.autoCommit.maxTime": 15000}}
+
+======================================================================
+Step 6 - Basic searches
+======================================================================
+All documents  q=*:*
+GET http://localhost:8983/solr/techproducts/select?q=%2A%3A%2A
+  numFound = 4
+   - id=978-0641723445, name=The Lightning Thief, price=12.5
+   - id=978-1423103349, name=The Sea of Monsters, price=6.49
+   - id=978-1857995879, name=Sophie's World : The Greek Philosophers, price=3.07
+   - id=978-1933988177, name=Lucene in Action, Second Edition, price=30.5
+
+Field query  q=name:lightning
+GET http://localhost:8983/solr/techproducts/select?q=name%3Alightning
+  numFound = 1
+   - id=978-0641723445, name=The Lightning Thief, author=Rick Riordan
+
+Author + sort by price  q=author:Riordan&sort=price asc
+GET http://localhost:8983/solr/techproducts/select?q=author%3ARiordan&sort=price+asc
+  numFound = 2
+   - name=The Sea of Monsters, price=6.49
+   - name=The Lightning Thief, price=12.5
+
+Done. Open http://localhost:8983/solr/#/techproducts/query to try more queries.

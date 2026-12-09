@@ -1,0 +1,74 @@
+[env] JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot
+[env] SOLR_DIR=C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0
+=== 1. Download the model + vocabulary (once, ~170 MB) ===
+=== 2. Restart Solr with analysis-extras module + packages, security manager off ===
+Stopping Solr process 20744 running on port 7574
+Waiting up to 180 seconds for process 20744 to exit
+Stopping Solr process 6288 running on port 8983
+Waiting up to 180 seconds for process 6288 to exit
+Stopping Solr process 20812 running on port 8987
+Waiting up to 180 seconds for process 20812 to exit
+OpenJDK 64-Bit Server VM warning: JVM cannot use large page memory because it does not have enough privilege to lock pages in memory.
+WARNING: Using incubator modules: jdk.incubator.vector
+Waiting up to 180 seconds to see Solr running on port 8983
+Started Solr server on port 8983. Happy searching!
+
+=== 3-8. Collection, fields, FileStore upload, update processor, index, query ===
+
+======================================================================
+3. Create the 'sentiment' collection
+======================================================================
+GET http://localhost:8983/solr/admin/collections?action=DELETE&name=sentiment
+GET http://localhost:8983/solr/admin/collections?action=CREATE&name=sentiment&numShards=1&replicationFactor=1
+
+======================================================================
+4. Fields: name (input text) and name_sentiment (model output)
+======================================================================
+POST http://localhost:8983/solr/sentiment/schema
+  body: {"add-field": {"name": "name", "type": "string", "stored": true}}
+POST http://localhost:8983/solr/sentiment/schema
+  body: {"add-field": {"name": "name_sentiment", "type": "string", "stored": true}}
+
+======================================================================
+5. Upload model + vocab to Solr's cluster FileStore
+======================================================================
+PUT http://localhost:8983/api/cluster/filestore/files/models/sentiment/vocab.txt <- C:\Users\DELL\Desktop\VibeCoding\WebMining\downloads\sentiment\vocab.txt
+PUT http://localhost:8983/api/cluster/filestore/files/models/sentiment/model.onnx <- C:\Users\DELL\Desktop\VibeCoding\WebMining\downloads\sentiment\model.onnx
+
+======================================================================
+6. Register the update processor (Config API)
+======================================================================
+POST http://localhost:8983/solr/sentiment/config
+  body: {"add-updateprocessor": {"name": "sentimentClassifier", "class": "solr.processor.DocumentCategorizerUpdateProcessorFactory", "modelFile": "models/sentiment/model.onnx", "vocabFile": "models/sentiment/
+
+======================================================================
+7. Index reviews THROUGH the processor (?processor=sentimentClassifier)
+======================================================================
+POST http://localhost:8983/solr/sentiment/update/json?processor=sentimentClassifier&commit=true
+  body: [{"id": "good", "name": "that was an awesome movie!"}, {"id": "bad", "name": "that movie was bad and terrible"}, {"id": "r3", "name": "Solr made our search ten times faster, I love it"}, {"id": "r4", 
+
+======================================================================
+8. Results: the model's label for each text
+======================================================================
+GET http://localhost:8983/solr/sentiment/select?q=%2A%3A%2A&fl=id%2Cname%2Cname_sentiment&rows=20
+    very good  | that was an awesome movie!
+    very bad   | that movie was bad and terrible
+    very good  | Solr made our search ten times faster, I love it
+    neutral    | the lecture was okay, nothing special
+    very bad   | worst customer service ever, never again
+    good       | pretty good phone but the battery could be better
+    very good  | ce film est magnifique, je l'adore
+    very bad   | phim này hay quá, tôi rất thích
+
+======================================================================
+Use it: facet on sentiment, filter to the positive ones
+======================================================================
+GET http://localhost:8983/solr/sentiment/select?q=%2A%3A%2A&rows=0&facet=true&facet.field=name_sentiment
+  facet name_sentiment:
+    very bad                       3
+    very good                      3
+    good                           1
+    neutral                        1
+GET http://localhost:8983/solr/sentiment/select?q=%2A%3A%2A&fq=name_sentiment%3A%28%22very+good%22+OR+%22good%22%29&fl=name
+  positive: ['that was an awesome movie!', 'Solr made our search ten times faster, I love it', 'pretty good phone but the battery could be better', "ce film est magnifique, je l'adore"]
+Done (ex7)

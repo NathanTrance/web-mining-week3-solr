@@ -1,0 +1,141 @@
+[env] JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot
+[env] SOLR_DIR=C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0
+=== 1. Cluster status (both nodes, ZooKeeper, live nodes) ===
+
+Solr process 20744 running on port 7574
+{
+  "solr_home":"C:\\Users\\DELL\\Desktop\\VibeCoding\\WebMining\\solr\\solr-10.1.0\\example\\cloud\\node2\\solr",
+  "version":"10.1.0 749712b71940c9f96d824c533f32f5c56dcd3924 - ab - 2026-10-22 11:05:50",
+  "startTime":"Tue Dec 08 22:24:05 ICT 2026",
+  "uptime":232790,
+  "memory":"346.9 MB (%67.8) of 512 MB",
+  "cloud":{
+    "ZooKeeper":"localhost:9983",
+    "liveNodes":"2",
+    "collections":"5"}}
+
+
+Solr process 6288 running on port 8983
+{
+  "solr_home":"C:\\Users\\DELL\\Desktop\\VibeCoding\\WebMining\\solr\\solr-10.1.0\\example\\cloud\\node1\\solr",
+  "version":"10.1.0 749712b71940c9f96d824c533f32f5c56dcd3924 - ab - 2026-10-22 11:05:50",
+  "startTime":"Tue Dec 08 22:23:37 ICT 2026",
+  "uptime":261229,
+  "memory":"358.9 MB (%70.1) of 512 MB",
+  "cloud":{
+    "ZooKeeper":"127.0.0.1:9983",
+    "liveNodes":"2",
+    "collections":"5"}}
+
+=== 2. Healthcheck a collection: per-replica state + doc counts ===
+Neither --solr-connection, --zk-host or --solr-url parameters, nor SOLR_CONNECTION, ZK_HOST env var provided, so assuming solr url is http://localhost:8983.
+WARN  - 2026-12-08 22:28:02.656; org.apache.solr.common.cloud.SolrZkClient; Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+WARN  - 2026-12-08 22:28:02.662; org.apache.solr.common.cloud.SolrZkClient; Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+{
+  "collection":"techproducts",
+  "status":"healthy",
+  "numDocs":45,
+  "numShards":2,
+  "shards":[
+    {
+      "shard":"shard1",
+      "status":"healthy",
+      "replicas":[
+        {
+          "name":"core_node7",
+          "url":"http://localhost:7574/solr/techproducts_shard1_replica_n4/",
+          "numDocs":20,
+          "status":"active",
+          "uptime":"0 days, 0 hours, 3 minutes, 58 seconds",
+          "memory":"348 MB (%68) of 512 MB"},
+        {
+          "name":"core_node8",
+          "url":"http://localhost:8983/solr/techproducts_shard1_replica_n6/",
+          "numDocs":20,
+          "status":"active",
+          "uptime":"0 days, 0 hours, 4 minutes, 26 seconds",
+          "memory":"361.2 MB (%70.6) of 512 MB",
+          "leader":true}]},
+    {
+      "shard":"shard2",
+      "status":"healthy",
+      "replicas":[
+        {
+          "name":"core_node3",
+          "url":"http://localhost:8983/solr/techproducts_shard2_replica_n1/",
+          "numDocs":25,
+          "status":"active",
+          "uptime":"0 days, 0 hours, 4 minutes, 27 seconds",
+          "memory":"361.8 MB (%70.7) of 512 MB",
+          "leader":true},
+        {
+          "name":"core_node5",
+          "url":"http://localhost:7574/solr/techproducts_shard2_replica_n2/",
+          "numDocs":25,
+          "status":"active",
+          "uptime":"0 days, 0 hours, 3 minutes, 59 seconds",
+          "memory":"348.5 MB (%68.1) of 512 MB"}]}]}
+=== 3. Scale out: start a THIRD node on port 8987 that joins the same ZooKeeper ===
+OpenJDK 64-Bit Server VM warning: JVM cannot use large page memory because it does not have enough privilege to lock pages in memory.
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+Waiting up to 180 seconds to see Solr running on port 7574
+Started Solr server on port 7574. Happy searching!
+
+Waiting up to 180 seconds to see Solr running on port 8983
+Started Solr server on port 8983. Happy searching!
+
+Waiting up to 180 seconds to see Solr running on port 8987
+Started Solr server on port 8987. Happy searching!
+
+=== 4. Collections API: create, add replica, inspect, turn off schemaless ===
+
+======================================================================
+Live nodes registered in ZooKeeper
+======================================================================
+   - localhost:8983_solr
+   - localhost:8987_solr
+   - localhost:7574_solr
+
+======================================================================
+Create 'cloudDemo': 3 shards x 2 replicas spread over the cluster
+======================================================================
+GET http://localhost:8983/solr/admin/collections?action=DELETE&name=cloudDemo
+GET http://localhost:8983/solr/admin/collections?action=CREATE&name=cloudDemo&numShards=3&replicationFactor=2
+    shard1   range=80000000-d554ffff    replicas:  localhost:8987(active), *localhost:8983(active)
+    shard2   range=d5550000-2aa9ffff    replicas: *localhost:8983(active),  localhost:8987(active)
+    shard3   range=2aaa0000-7fffffff    replicas:  localhost:8987(active), *localhost:7574(active)
+    (* = shard leader)
+
+======================================================================
+Turn OFF schemaless field guessing for this collection (production best practice)
+======================================================================
+POST http://localhost:8983/solr/cloudDemo/config
+  body: {"set-user-property": {"update.autoCreateFields": "false"}}
+
+======================================================================
+Index 30 docs - the router hashes each id to one shard
+======================================================================
+    shard1: 12 docs
+    shard2: 10 docs
+    shard3: 8 docs
+    total: 30
+
+======================================================================
+Scale out: ADDREPLICA - give shard1 a copy on a node that does not have one yet
+======================================================================
+GET http://localhost:8983/solr/admin/collections?action=ADDREPLICA&collection=cloudDemo&shard=shard1&node=localhost%3A7574_solr
+    shard1   range=80000000-d554ffff    replicas:  localhost:8987(active), *localhost:8983(active),  localhost:7574(active)
+    shard2   range=d5550000-2aa9ffff    replicas: *localhost:8983(active),  localhost:8987(active)
+    shard3   range=2aaa0000-7fffffff    replicas:  localhost:8987(active), *localhost:7574(active)
+    (* = shard leader)
+    -> shard1 now lives on all three nodes; any one node can die and shard1 survives
+
+======================================================================
+Fault tolerance: the query still works while asking a single node
+======================================================================
+    via :8983 -> numFound=30
+    via :7574 -> numFound=30
+    via :8987 -> numFound=30
+Done (ex6)

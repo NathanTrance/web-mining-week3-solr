@@ -1,0 +1,10 @@
+Web Mining - study notes
+
+Web mining applies data mining techniques to the web. It has three branches:
+1. Web content mining   - extracting knowledge from page text, images and documents.
+2. Web structure mining - analysing the link graph (PageRank, HITS).
+3. Web usage mining     - analysing server logs and clickstreams.
+
+A search engine such as Apache Solr sits at the heart of web content mining:
+it crawls or ingests documents, builds an inverted index with Apache Lucene,
+and ranks results with BM25 relevance scoring.

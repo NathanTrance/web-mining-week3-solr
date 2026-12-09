@@ -1,0 +1,7 @@
+# Shell scripts must keep Unix line endings, even when cloned on Windows,
+# otherwise bash fails with "$'\r': command not found".
+*.sh   text eol=lf
+*.py   text eol=lf
+*.md   text
+*.png  binary
+*.pdf  binary

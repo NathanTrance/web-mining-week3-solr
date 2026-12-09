@@ -1,0 +1,16 @@
+# Publish ONLY the class material: README, code/ and tutorial/.
+# Everything else in this folder stays local (Solr install, downloads,
+# presentation, speaker scripts, the lecturer's original files).
+/*
+!/README.md
+!/.gitignore
+!/.gitattributes
+!/code/
+!/tutorial/
+
+# Course material from the lecturer - not ours to publish
+code/ex3_diy/sample_docs/Web_mining_week3.pdf
+
+# Python / runtime junk
+__pycache__/
+*.pyc

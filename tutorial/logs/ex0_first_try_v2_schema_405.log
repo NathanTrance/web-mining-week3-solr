@@ -1,0 +1,27 @@
+
+======================================================================
+Step 1 - Create a collection (V2 API: POST /api/collections)
+======================================================================
+POST http://localhost:8983/api/collections
+  body: {"name": "techproducts", "numShards": 1, "replicationFactor": 1}
+  -> {'status': 0, 'QTime': 3043}
+
+======================================================================
+Step 2 - Define a schema (Schema API: add-field)
+======================================================================
+POST http://localhost:8983/api/collections/techproducts/schema
+  body: {"add-field": [{"name": "name", "type": "text_general", "multiValued": false}, {"name": "cat", "type": "string", "multiValued": true}, {"name": "manu", "type": "string"}, {"name": "features", "type": 
+  !! HTTP 405: 
+Traceback (most recent call last):
+  File "C:\Users\DELL\Desktop\VibeCoding\WebMining\code\ex0_five_minutes\five_minutes.py", line 38, in <module>
+    post_json(f"/api/collections/{COLL}/schema", {"add-field": fields})
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\DELL\Desktop\VibeCoding\WebMining\code\common\solr_client.py", line 35, in post_json
+    _check(r)
+    ~~~~~~^^^
+  File "C:\Users\DELL\Desktop\VibeCoding\WebMining\code\common\solr_client.py", line 50, in _check
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\DELL\miniconda3\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 405 Client Error: Method Not Allowed for url: http://localhost:8983/api/collections/techproducts/schema

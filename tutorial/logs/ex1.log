@@ -1,0 +1,716 @@
+[env] JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot
+[env] SOLR_DIR=C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0
+=== 1. Stop anything already running ===
+Stopping Solr process 10376 running on port 8983
+Waiting up to 180 seconds for process 10376 to exit
+=== 2. Start a 2-node cluster: node1=8983 (embedded ZooKeeper 9983), node2=7574 ===
+
+Welcome to the SolrCloud example!
+
+Starting up 2 Solr nodes for your example SolrCloud cluster.
+
+Solr home directory C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0\example\cloud\node1\solr already exists.
+C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0\example\cloud\node2 already exists.
+
+Starting up Solr on port 8983 using command:
+"C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0\bin\solr.cmd" start -p 8983 --solr-home "C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0\example\cloud\node1\solr" --server-dir "C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0\server"
+
+OpenJDK 64-Bit Server VM warning: JVM cannot use large page memory because it does not have enough privilege to lock pages in memory.
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+Waiting up to 180 seconds to see Solr running on port 8983
+Started Solr server on port 8983. Happy searching!
+
+
+Starting up Solr on port 7574 using command:
+"C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0\bin\solr.cmd" start -p 7574 --solr-home "C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0\example\cloud\node2\solr" --server-dir "C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0\server" -z 127.0.0.1:9983
+
+OpenJDK 64-Bit Server VM warning: JVM cannot use large page memory because it does not have enough privilege to lock pages in memory.
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+Waiting up to 180 seconds to see Solr running on port 7574
+Started Solr server on port 7574. Happy searching!
+
+Waiting up to 180 seconds to see Solr running on port 8983
+WARN  - 2026-12-08 22:21:36.567; org.apache.solr.common.cloud.SolrZkClient; Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+WARN  - 2026-12-08 22:21:36.582; org.apache.solr.common.cloud.SolrZkClient; Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+Started Solr server on port 8983. Happy searching!
+
+
+Collection 'gettingstarted' already exists! Skipping collection creation step.
+
+
+SolrCloud example running, please visit: http://localhost:8983 
+
+=== 3. Create the techproducts collection: 2 shards x 2 replicas ===
+Neither --solr-connection, --zk-host or --solr-url parameters, nor SOLR_CONNECTION, ZK_HOST env var provided, so assuming solr url is http://localhost:8983.
+Neither --solr-connection, --zk-host or --solr-url parameters, nor SOLR_CONNECTION, ZK_HOST env var provided, so assuming solr url is http://localhost:8983.
+WARN  - 2026-12-08 22:21:49.412; org.apache.solr.common.cloud.SolrZkClient; Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+WARN  - 2026-12-08 22:21:49.421; org.apache.solr.common.cloud.SolrZkClient; Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+Created collection 'techproducts' with 2 shard(s), 2 replica(s) with config-set 'techproducts'
+=== 4. Index all sample docs ===
+Posting files to [base] url http://localhost:8983/solr/techproducts/update...
+Entering auto mode. File endings considered are xml,json,jsonl,csv,pdf,doc,docx,ppt,pptx,xls,xlsx,odt,odp,ods,ott,otp,ots,rtf,htm,html,txt,log
+Entering recursive mode, max depth=1, delay=0s
+Indexing directory C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0\example\exampledocs (18 files, depth=0)
+POSTing file books.csv (text/csv) to [base]
+POSTing file books.json (application/json) to [base]/json/docs
+POSTing file gb18030-example.xml (application/xml) to [base]
+POSTing file hd.xml (application/xml) to [base]
+POSTing file ipod_other.xml (application/xml) to [base]
+POSTing file ipod_video.xml (application/xml) to [base]
+POSTing file manufacturers.xml (application/xml) to [base]
+POSTing file mem.xml (application/xml) to [base]
+POSTing file money.xml (application/xml) to [base]
+POSTing file monitor.xml (application/xml) to [base]
+POSTing file monitor2.xml (application/xml) to [base]
+POSTing file more_books.jsonl (application/jsonl) to [base]/extract
+WARNING: Solr returned an error #500 (Server Error) for url: http://localhost:8983/solr/techproducts/update/extract?resource.name=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Cmore_books.jsonl&literal.id=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Cmore_books.jsonl
+WARNING: Response: {
+  "error":{
+    "metadata":{
+      "error-class":"org.apache.solr.common.SolrException",
+      "root-error-class":"java.lang.ClassNotFoundException"
+    },
+    "errorClass":"org.apache.solr.common.SolrException",
+    "msg":" Error loading class 'solr.extraction.ExtractingRequestHandler'",
+    "trace":{
+      "stackTrace":[
+        "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:555)",
+        "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:474)",
+        "org.apache.solr.core.SolrCore.createInstance(SolrCore.java:908)",
+        "org.apache.solr.core.PluginBag$LazyPluginHolder.createInst(PluginBag.java:531)",
+        "org.apache.solr.core.PluginBag$LazyPluginHolder.get(PluginBag.java:513)",
+        "org.apache.solr.core.PluginBag.get(PluginBag.java:204)",
+        "org.apache.solr.handler.RequestHandlerBase.getRequestHandler(RequestHandlerBase.java:388)",
+        "org.apache.solr.core.SolrCore.getRequestHandler(SolrCore.java:1967)",
+        "org.apache.solr.servlet.HttpSolrCall.extractHandlerFromURLPath(HttpSolrCall.java:418)",
+        "org.apache.solr.servlet.HttpSolrCall.init(HttpSolrCall.java:325)",
+        "org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:466)",
+        "org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)",
+        "org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)",
+        "jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)",
+        "org.eclipse.jetty.ee10.servlet.ServletHolder$NotAsync.service(ServletHolder.java:1396)",
+        "org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:753)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1624)",
+        "org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:208)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1557)",
+        "org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:828)",
+        "org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:438)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:470)",
+        "org.eclipse.jetty.security.SecurityHandler.handle(SecurityHandler.java:575)",
+        "org.eclipse.jetty.ee10.servlet.SessionHandler.handle(SessionHandler.java:717)",
+        "org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1102)",
+        "org.eclipse.jetty.server.handler.ContextHandlerCollection.handle(ContextHandlerCollection.java:151)",
+        "org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:740)",
+        "org.eclipse.jetty.server.handler.ConditionalHandler.nextHandler(ConditionalHandler.java:421)",
+        "org.eclipse.jetty.server.handler.InetAccessHandler.onConditionsMet(InetAccessHandler.java:50)",
+        "org.eclipse.jetty.server.handler.ConditionalHandler.handle(ConditionalHandler.java:378)",
+        "org.eclipse.jetty.server.Handler$Sequence.handle(Handler.java:805)",
+        "org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:159)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)",
+        "org.eclipse.jetty.server.handler.gzip.GzipHandler.handle(GzipHandler.java:613)",
+        "org.eclipse.jetty.server.Server.handle(Server.java:182)",
+        "org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:721)",
+        "org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:416)",
+        "org.eclipse.jetty.io.AbstractConnection$ReadCallback.succeeded(AbstractConnection.java:323)",
+        "org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)",
+        "org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:53)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.runTask(AdaptiveExecutionStrategy.java:492)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.epcRunTask(AdaptiveExecutionStrategy.java:428)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:401)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.run(AdaptiveExecutionStrategy.java:204)",
+        "org.eclipse.jetty.util.thread.ReservedThreadExecutor$ReservedThread.run(ReservedThreadExecutor.java:311)",
+        "org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:981)",
+        "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1212)",
+        "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1166)",
+        "java.base/java.lang.Thread.run(Thread.java:1583)"
+      ],
+      "causedBy":{
+        "errorClass":"java.lang.ClassNotFoundException",
+        "msg":"solr.extraction.ExtractingRequestHandler",
+        "trace":{
+          "stackTrace":[
+            "java.base/java.net.URLClassLoader.findClass(URLClassLoader.java:445)",
+            "java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:593)",
+            "java.base/java.net.FactoryURLClassLoader.loadClass(URLClassLoader.java:872)",
+            "java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)",
+            "java.base/java.lang.Class.forName0(Native Method)",
+            "java.base/java.lang.Class.forName(Class.java:536)",
+            "java.base/java.lang.Class.forName(Class.java:515)",
+            "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:539)",
+            "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:474)",
+            "org.apache.solr.core.SolrCore.createInstance(SolrCore.java:908)",
+            "org.apache.solr.core.PluginBag$LazyPluginHolder.createInst(PluginBag.java:531)",
+            "org.apache.solr.core.PluginBag$LazyPluginHolder.get(PluginBag.java:513)",
+            "org.apache.solr.core.PluginBag.get(PluginBag.java:204)",
+            "org.apache.solr.handler.RequestHandlerBase.getRequestHandler(RequestHandlerBase.java:388)",
+            "org.apache.solr.core.SolrCore.getRequestHandler(SolrCore.java:1967)",
+            "org.apache.solr.servlet.HttpSolrCall.extractHandlerFromURLPath(HttpSolrCall.java:418)",
+            "org.apache.solr.servlet.HttpSolrCall.init(HttpSolrCall.java:325)",
+            "org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:466)",
+            "org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)",
+            "org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)",
+            "jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)",
+            "org.eclipse.jetty.ee10.servlet.ServletHolder$NotAsync.service(ServletHolder.java:1396)",
+            "org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:753)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1624)",
+            "org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:208)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1557)",
+            "org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:828)",
+            "org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:438)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:470)",
+            "org.eclipse.jetty.security.SecurityHandler.handle(SecurityHandler.java:575)",
+            "org.eclipse.jetty.ee10.servlet.SessionHandler.handle(SessionHandler.java:717)",
+            "org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1102)",
+            "org.eclipse.jetty.server.handler.ContextHandlerCollection.handle(ContextHandlerCollection.java:151)",
+            "org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:740)",
+            "org.eclipse.jetty.server.handler.ConditionalHandler.nextHandler(ConditionalHandler.java:421)",
+            "org.eclipse.jetty.server.handler.InetAccessHandler.onConditionsMet(InetAccessHandler.java:50)",
+            "org.eclipse.jetty.server.handler.ConditionalHandler.handle(ConditionalHandler.java:378)",
+            "org.eclipse.jetty.server.Handler$Sequence.handle(Handler.java:805)",
+            "org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:159)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)",
+            "org.eclipse.jetty.server.handler.gzip.GzipHandler.handle(GzipHandler.java:613)",
+            "org.eclipse.jetty.server.Server.handle(Server.java:182)",
+            "org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:721)",
+            "org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:416)",
+            "org.eclipse.jetty.io.AbstractConnection$ReadCallback.succeeded(AbstractConnection.java:323)",
+            "org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)",
+            "org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:53)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.runTask(AdaptiveExecutionStrategy.java:492)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.epcRunTask(AdaptiveExecutionStrategy.java:428)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:401)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.run(AdaptiveExecutionStrategy.java:204)",
+            "org.eclipse.jetty.util.thread.ReservedThreadExecutor$ReservedThread.run(ReservedThreadExecutor.java:311)",
+            "org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:981)",
+            "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1212)",
+            "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1166)",
+            "java.base/java.lang.Thread.run(Thread.java:1583)"
+          ]
+        }
+      }
+    },
+    "code":500
+  }
+}
+WARNING: IOException while reading response: java.io.IOException: Server returned HTTP response code: 500 for URL: http://localhost:8983/solr/techproducts/update/extract?resource.name=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Cmore_books.jsonl&literal.id=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Cmore_books.jsonl
+POSTing file mp500.xml (application/xml) to [base]
+POSTing file sample.html (text/html) to [base]/extract
+WARNING: Solr returned an error #500 (Server Error) for url: http://localhost:8983/solr/techproducts/update/extract?resource.name=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Csample.html&literal.id=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Csample.html
+WARNING: Response: {
+  "error":{
+    "metadata":{
+      "error-class":"org.apache.solr.common.SolrException",
+      "root-error-class":"java.lang.ClassNotFoundException"
+    },
+    "errorClass":"org.apache.solr.common.SolrException",
+    "msg":" Error loading class 'solr.extraction.ExtractingRequestHandler'",
+    "trace":{
+      "stackTrace":[
+        "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:555)",
+        "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:474)",
+        "org.apache.solr.core.SolrCore.createInstance(SolrCore.java:908)",
+        "org.apache.solr.core.PluginBag$LazyPluginHolder.createInst(PluginBag.java:531)",
+        "org.apache.solr.core.PluginBag$LazyPluginHolder.get(PluginBag.java:513)",
+        "org.apache.solr.core.PluginBag.get(PluginBag.java:204)",
+        "org.apache.solr.handler.RequestHandlerBase.getRequestHandler(RequestHandlerBase.java:388)",
+        "org.apache.solr.core.SolrCore.getRequestHandler(SolrCore.java:1967)",
+        "org.apache.solr.servlet.HttpSolrCall.extractHandlerFromURLPath(HttpSolrCall.java:418)",
+        "org.apache.solr.servlet.HttpSolrCall.init(HttpSolrCall.java:325)",
+        "org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:466)",
+        "org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)",
+        "org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)",
+        "jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)",
+        "org.eclipse.jetty.ee10.servlet.ServletHolder$NotAsync.service(ServletHolder.java:1396)",
+        "org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:753)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1624)",
+        "org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:208)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1557)",
+        "org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:828)",
+        "org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:438)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:470)",
+        "org.eclipse.jetty.security.SecurityHandler.handle(SecurityHandler.java:575)",
+        "org.eclipse.jetty.ee10.servlet.SessionHandler.handle(SessionHandler.java:717)",
+        "org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1102)",
+        "org.eclipse.jetty.server.handler.ContextHandlerCollection.handle(ContextHandlerCollection.java:151)",
+        "org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:740)",
+        "org.eclipse.jetty.server.handler.ConditionalHandler.nextHandler(ConditionalHandler.java:421)",
+        "org.eclipse.jetty.server.handler.InetAccessHandler.onConditionsMet(InetAccessHandler.java:50)",
+        "org.eclipse.jetty.server.handler.ConditionalHandler.handle(ConditionalHandler.java:378)",
+        "org.eclipse.jetty.server.Handler$Sequence.handle(Handler.java:805)",
+        "org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:159)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)",
+        "org.eclipse.jetty.server.handler.gzip.GzipHandler.handle(GzipHandler.java:613)",
+        "org.eclipse.jetty.server.Server.handle(Server.java:182)",
+        "org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:721)",
+        "org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:416)",
+        "org.eclipse.jetty.io.AbstractConnection$ReadCallback.succeeded(AbstractConnection.java:323)",
+        "org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)",
+        "org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:53)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.runTask(AdaptiveExecutionStrategy.java:492)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.epcRunTask(AdaptiveExecutionStrategy.java:428)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:401)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.run(AdaptiveExecutionStrategy.java:204)",
+        "org.eclipse.jetty.util.thread.ReservedThreadExecutor$ReservedThread.run(ReservedThreadExecutor.java:311)",
+        "org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:981)",
+        "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1212)",
+        "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1166)",
+        "java.base/java.lang.Thread.run(Thread.java:1583)"
+      ],
+      "causedBy":{
+        "errorClass":"java.lang.ClassNotFoundException",
+        "msg":"solr.extraction.ExtractingRequestHandler",
+        "trace":{
+          "stackTrace":[
+            "java.base/java.net.URLClassLoader.findClass(URLClassLoader.java:445)",
+            "java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:593)",
+            "java.base/java.net.FactoryURLClassLoader.loadClass(URLClassLoader.java:872)",
+            "java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)",
+            "java.base/java.lang.Class.forName0(Native Method)",
+            "java.base/java.lang.Class.forName(Class.java:536)",
+            "java.base/java.lang.Class.forName(Class.java:515)",
+            "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:539)",
+            "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:474)",
+            "org.apache.solr.core.SolrCore.createInstance(SolrCore.java:908)",
+            "org.apache.solr.core.PluginBag$LazyPluginHolder.createInst(PluginBag.java:531)",
+            "org.apache.solr.core.PluginBag$LazyPluginHolder.get(PluginBag.java:513)",
+            "org.apache.solr.core.PluginBag.get(PluginBag.java:204)",
+            "org.apache.solr.handler.RequestHandlerBase.getRequestHandler(RequestHandlerBase.java:388)",
+            "org.apache.solr.core.SolrCore.getRequestHandler(SolrCore.java:1967)",
+            "org.apache.solr.servlet.HttpSolrCall.extractHandlerFromURLPath(HttpSolrCall.java:418)",
+            "org.apache.solr.servlet.HttpSolrCall.init(HttpSolrCall.java:325)",
+            "org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:466)",
+            "org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)",
+            "org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)",
+            "jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)",
+            "org.eclipse.jetty.ee10.servlet.ServletHolder$NotAsync.service(ServletHolder.java:1396)",
+            "org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:753)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1624)",
+            "org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:208)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1557)",
+            "org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:828)",
+            "org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:438)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:470)",
+            "org.eclipse.jetty.security.SecurityHandler.handle(SecurityHandler.java:575)",
+            "org.eclipse.jetty.ee10.servlet.SessionHandler.handle(SessionHandler.java:717)",
+            "org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1102)",
+            "org.eclipse.jetty.server.handler.ContextHandlerCollection.handle(ContextHandlerCollection.java:151)",
+            "org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:740)",
+            "org.eclipse.jetty.server.handler.ConditionalHandler.nextHandler(ConditionalHandler.java:421)",
+            "org.eclipse.jetty.server.handler.InetAccessHandler.onConditionsMet(InetAccessHandler.java:50)",
+            "org.eclipse.jetty.server.handler.ConditionalHandler.handle(ConditionalHandler.java:378)",
+            "org.eclipse.jetty.server.Handler$Sequence.handle(Handler.java:805)",
+            "org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:159)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)",
+            "org.eclipse.jetty.server.handler.gzip.GzipHandler.handle(GzipHandler.java:613)",
+            "org.eclipse.jetty.server.Server.handle(Server.java:182)",
+            "org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:721)",
+            "org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:416)",
+            "org.eclipse.jetty.io.AbstractConnection$ReadCallback.succeeded(AbstractConnection.java:323)",
+            "org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)",
+            "org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:53)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.runTask(AdaptiveExecutionStrategy.java:492)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.epcRunTask(AdaptiveExecutionStrategy.java:428)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:401)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.run(AdaptiveExecutionStrategy.java:204)",
+            "org.eclipse.jetty.util.thread.ReservedThreadExecutor$ReservedThread.run(ReservedThreadExecutor.java:311)",
+            "org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:981)",
+            "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1212)",
+            "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1166)",
+            "java.base/java.lang.Thread.run(Thread.java:1583)"
+          ]
+        }
+      }
+    },
+    "code":500
+  }
+}
+WARNING: IOException while reading response: java.io.IOException: Server returned HTTP response code: 500 for URL: http://localhost:8983/solr/techproducts/update/extract?resource.name=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Csample.html&literal.id=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Csample.html
+POSTing file sd500.xml (application/xml) to [base]
+POSTing file solr-word.pdf (application/pdf) to [base]/extract
+WARNING: Solr returned an error #500 (Server Error) for url: http://localhost:8983/solr/techproducts/update/extract?resource.name=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Csolr-word.pdf&literal.id=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Csolr-word.pdf
+WARNING: Response: {
+  "error":{
+    "metadata":{
+      "error-class":"org.apache.solr.common.SolrException",
+      "root-error-class":"java.lang.ClassNotFoundException"
+    },
+    "errorClass":"org.apache.solr.common.SolrException",
+    "msg":" Error loading class 'solr.extraction.ExtractingRequestHandler'",
+    "trace":{
+      "stackTrace":[
+        "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:555)",
+        "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:474)",
+        "org.apache.solr.core.SolrCore.createInstance(SolrCore.java:908)",
+        "org.apache.solr.core.PluginBag$LazyPluginHolder.createInst(PluginBag.java:531)",
+        "org.apache.solr.core.PluginBag$LazyPluginHolder.get(PluginBag.java:513)",
+        "org.apache.solr.core.PluginBag.get(PluginBag.java:204)",
+        "org.apache.solr.handler.RequestHandlerBase.getRequestHandler(RequestHandlerBase.java:388)",
+        "org.apache.solr.core.SolrCore.getRequestHandler(SolrCore.java:1967)",
+        "org.apache.solr.servlet.HttpSolrCall.extractHandlerFromURLPath(HttpSolrCall.java:418)",
+        "org.apache.solr.servlet.HttpSolrCall.init(HttpSolrCall.java:325)",
+        "org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:466)",
+        "org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)",
+        "org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)",
+        "jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)",
+        "org.eclipse.jetty.ee10.servlet.ServletHolder$NotAsync.service(ServletHolder.java:1396)",
+        "org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:753)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1624)",
+        "org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)",
+        "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+        "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:208)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1557)",
+        "org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:828)",
+        "org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:438)",
+        "org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:470)",
+        "org.eclipse.jetty.security.SecurityHandler.handle(SecurityHandler.java:575)",
+        "org.eclipse.jetty.ee10.servlet.SessionHandler.handle(SessionHandler.java:717)",
+        "org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1102)",
+        "org.eclipse.jetty.server.handler.ContextHandlerCollection.handle(ContextHandlerCollection.java:151)",
+        "org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:740)",
+        "org.eclipse.jetty.server.handler.ConditionalHandler.nextHandler(ConditionalHandler.java:421)",
+        "org.eclipse.jetty.server.handler.InetAccessHandler.onConditionsMet(InetAccessHandler.java:50)",
+        "org.eclipse.jetty.server.handler.ConditionalHandler.handle(ConditionalHandler.java:378)",
+        "org.eclipse.jetty.server.Handler$Sequence.handle(Handler.java:805)",
+        "org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:159)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+        "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+        "org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)",
+        "org.eclipse.jetty.server.handler.gzip.GzipHandler.handle(GzipHandler.java:613)",
+        "org.eclipse.jetty.server.Server.handle(Server.java:182)",
+        "org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:721)",
+        "org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:416)",
+        "org.eclipse.jetty.io.AbstractConnection$ReadCallback.succeeded(AbstractConnection.java:323)",
+        "org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)",
+        "org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:53)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.runTask(AdaptiveExecutionStrategy.java:492)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.epcRunTask(AdaptiveExecutionStrategy.java:428)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:401)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)",
+        "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.run(AdaptiveExecutionStrategy.java:204)",
+        "org.eclipse.jetty.util.thread.ReservedThreadExecutor$ReservedThread.run(ReservedThreadExecutor.java:311)",
+        "org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:981)",
+        "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1212)",
+        "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1166)",
+        "java.base/java.lang.Thread.run(Thread.java:1583)"
+      ],
+      "causedBy":{
+        "errorClass":"java.lang.ClassNotFoundException",
+        "msg":"solr.extraction.ExtractingRequestHandler",
+        "trace":{
+          "stackTrace":[
+            "java.base/java.net.URLClassLoader.findClass(URLClassLoader.java:445)",
+            "java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:593)",
+            "java.base/java.net.FactoryURLClassLoader.loadClass(URLClassLoader.java:872)",
+            "java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)",
+            "java.base/java.lang.Class.forName0(Native Method)",
+            "java.base/java.lang.Class.forName(Class.java:536)",
+            "java.base/java.lang.Class.forName(Class.java:515)",
+            "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:539)",
+            "org.apache.solr.core.SolrResourceLoader.findClass(SolrResourceLoader.java:474)",
+            "org.apache.solr.core.SolrCore.createInstance(SolrCore.java:908)",
+            "org.apache.solr.core.PluginBag$LazyPluginHolder.createInst(PluginBag.java:531)",
+            "org.apache.solr.core.PluginBag$LazyPluginHolder.get(PluginBag.java:513)",
+            "org.apache.solr.core.PluginBag.get(PluginBag.java:204)",
+            "org.apache.solr.handler.RequestHandlerBase.getRequestHandler(RequestHandlerBase.java:388)",
+            "org.apache.solr.core.SolrCore.getRequestHandler(SolrCore.java:1967)",
+            "org.apache.solr.servlet.HttpSolrCall.extractHandlerFromURLPath(HttpSolrCall.java:418)",
+            "org.apache.solr.servlet.HttpSolrCall.init(HttpSolrCall.java:325)",
+            "org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:466)",
+            "org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)",
+            "org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)",
+            "jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)",
+            "org.eclipse.jetty.ee10.servlet.ServletHolder$NotAsync.service(ServletHolder.java:1396)",
+            "org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:753)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1624)",
+            "org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)",
+            "jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)",
+            "org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:208)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1596)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1557)",
+            "org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:828)",
+            "org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:438)",
+            "org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:470)",
+            "org.eclipse.jetty.security.SecurityHandler.handle(SecurityHandler.java:575)",
+            "org.eclipse.jetty.ee10.servlet.SessionHandler.handle(SessionHandler.java:717)",
+            "org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1102)",
+            "org.eclipse.jetty.server.handler.ContextHandlerCollection.handle(ContextHandlerCollection.java:151)",
+            "org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:740)",
+            "org.eclipse.jetty.server.handler.ConditionalHandler.nextHandler(ConditionalHandler.java:421)",
+            "org.eclipse.jetty.server.handler.InetAccessHandler.onConditionsMet(InetAccessHandler.java:50)",
+            "org.eclipse.jetty.server.handler.ConditionalHandler.handle(ConditionalHandler.java:378)",
+            "org.eclipse.jetty.server.Handler$Sequence.handle(Handler.java:805)",
+            "org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:159)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.HeaderPatternRule$1.handle(HeaderPatternRule.java:89)",
+            "org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:108)",
+            "org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)",
+            "org.eclipse.jetty.server.handler.gzip.GzipHandler.handle(GzipHandler.java:613)",
+            "org.eclipse.jetty.server.Server.handle(Server.java:182)",
+            "org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:721)",
+            "org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:416)",
+            "org.eclipse.jetty.io.AbstractConnection$ReadCallback.succeeded(AbstractConnection.java:323)",
+            "org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)",
+            "org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:53)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.runTask(AdaptiveExecutionStrategy.java:492)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.epcRunTask(AdaptiveExecutionStrategy.java:428)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:401)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)",
+            "org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.run(AdaptiveExecutionStrategy.java:204)",
+            "org.eclipse.jetty.util.thread.ReservedThreadExecutor$ReservedThread.run(ReservedThreadExecutor.java:311)",
+            "org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:981)",
+            "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1212)",
+            "org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1166)",
+            "java.base/java.lang.Thread.run(Thread.java:1583)"
+          ]
+        }
+      }
+    },
+    "code":500
+  }
+}
+WARNING: IOException while reading response: java.io.IOException: Server returned HTTP response code: 500 for URL: http://localhost:8983/solr/techproducts/update/extract?resource.name=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Csolr-word.pdf&literal.id=C%3A%5CUsers%5CDELL%5CDesktop%5CVibeCoding%5CWebMining%5Csolr%5Csolr-10.1.0%5Cexample%5Cexampledocs%5Csolr-word.pdf
+POSTing file solr.xml (application/xml) to [base]
+POSTing file vidcard.xml (application/xml) to [base]
+18 files indexed.
+COMMITting Solr index changes to http://localhost:8983/solr/techproducts/update...
+Time spent: 0:00:03.719
+=== 5. Run the searches ===
+
+======================================================================
+Everything (match-all):  {'q': '*:*'}
+======================================================================
+  why: returns every doc; rows defaults to 10
+GET http://localhost:8983/solr/techproducts/select?q=%2A%3A%2A
+  numFound = 45
+   - id=0812521390, name=The Black Company, price=6.99
+   - id=0441385532, name=Jhereg, price=7.95
+   - id=0380014300, name=Nine Princes In Amber, price=6.99
+   - id=0805080481, name=The Book of Three, price=5.99
+   - id=080508049X, name=The Black Cauldron, price=5.99
+
+======================================================================
+Single term:  {'q': 'foundation'}
+======================================================================
+  why: searches the default field (_text_ catch-all)
+GET http://localhost:8983/solr/techproducts/select?q=foundation
+  numFound = 2
+   - id=0553293354, name=Foundation, price=7.99
+   - id=SOLR1000, name=Solr, the Enterprise Search Server, price=0.0
+
+======================================================================
+Restrict returned fields:  {'q': 'foundation', 'fl': 'id'}
+======================================================================
+  why: fl = field list
+GET http://localhost:8983/solr/techproducts/select?q=foundation&fl=id
+  numFound = 2
+   - id=0553293354
+   - id=SOLR1000
+
+======================================================================
+Field search:  {'q': 'cat:electronics'}
+======================================================================
+  why: only looks inside the cat field
+GET http://localhost:8983/solr/techproducts/select?q=cat%3Aelectronics
+  numFound = 12
+   - id=SP2514N, name=Samsung SpinPoint P120 SP2514N - hard drive - 250 GB - ATA-133, price=92.0
+   - id=6H500F0, name=Maxtor DiamondMax 11 - hard drive - 500 GB - SATA-300, price=350.0
+   - id=F8V7067-APL-KIT, name=Belkin Mobile Power Cord for iPod w/ Dock, price=19.95
+   - id=0579B002, name=Canon PIXMA MP500 All-In-One Photo Printer, price=179.99
+   - id=9885A004, name=Canon PowerShot SD500, price=329.95
+
+======================================================================
+Same word, any field:  {'q': 'electronics'}
+======================================================================
+  why: more hits than cat:electronics
+GET http://localhost:8983/solr/techproducts/select?q=electronics
+  numFound = 14
+   - id=SP2514N, name=Samsung SpinPoint P120 SP2514N - hard drive - 250 GB - ATA-133, price=92.0
+   - id=F8V7067-APL-KIT, name=Belkin Mobile Power Cord for iPod w/ Dock, price=19.95
+   - id=IW-02, name=iPod & iPod Mini USB 2.0 Cable, price=11.5
+   - id=6H500F0, name=Maxtor DiamondMax 11 - hard drive - 500 GB - SATA-300, price=350.0
+   - id=VA902B, name=ViewSonic VA902B - flat panel display - TFT - 19", price=279.95
+
+======================================================================
+Phrase search:  {'q': '"CAS latency"'}
+======================================================================
+  why: words must appear together, in order
+GET http://localhost:8983/solr/techproducts/select?q=%22CAS+latency%22
+  numFound = 2
+   - id=VDBDB1A16, name=A-DATA V-Series 1GB 184-Pin DDR SDRAM Unbuffered DDR 400 (PC 3200) System Memory - OEM
+   - id=TWINX2048-3200PRO, name=CORSAIR  XMS 2GB (2 x 1GB) 184-Pin DDR SDRAM Unbuffered DDR 400 (PC 3200) Dual Channel Kit System Memory - Retail, price=185.0
+
+======================================================================
+Both terms required:  {'q': '+electronics +music'}
+======================================================================
+  why: + means MUST
+GET http://localhost:8983/solr/techproducts/select?q=%2Belectronics+%2Bmusic
+  numFound = 1
+   - id=MA147LL/A, name=Apple 60 GB iPod with Video Playback Black, price=399.0
+
+======================================================================
+Required + excluded:  {'q': '+electronics -music'}
+======================================================================
+  why: - means MUST NOT
+GET http://localhost:8983/solr/techproducts/select?q=%2Belectronics+-music
+  numFound = 13
+   - id=SP2514N, name=Samsung SpinPoint P120 SP2514N - hard drive - 250 GB - ATA-133, price=92.0
+   - id=F8V7067-APL-KIT, name=Belkin Mobile Power Cord for iPod w/ Dock, price=19.95
+   - id=IW-02, name=iPod & iPod Mini USB 2.0 Cable, price=11.5
+   - id=6H500F0, name=Maxtor DiamondMax 11 - hard drive - 500 GB - SATA-300, price=350.0
+   - id=VA902B, name=ViewSonic VA902B - flat panel display - TFT - 19", price=279.95
+
+======================================================================
+Sort + filter query:  {'q': '*:*', 'fq': 'inStock:true', 'sort': 'price desc', 'fl': 'id,name,price'}
+======================================================================
+  why: fq filters without affecting score
+GET http://localhost:8983/solr/techproducts/select?q=%2A%3A%2A&fq=inStock%3Atrue&sort=price+desc&fl=id%2Cname%2Cprice
+  numFound = 24
+   - id=3007WFP, name=Dell Widescreen UltraSharp 3007WFP, price=2199.0
+   - id=MA147LL/A, name=Apple 60 GB iPod with Video Playback Black, price=399.0
+   - id=6H500F0, name=Maxtor DiamondMax 11 - hard drive - 500 GB - SATA-300, price=350.0
+   - id=9885A004, name=Canon PowerShot SD500, price=329.95
+   - id=VA902B, name=ViewSonic VA902B - flat panel display - TFT - 19", price=279.95
+
+Admin UI:  http://localhost:8983/solr/#/~cloud?view=graph

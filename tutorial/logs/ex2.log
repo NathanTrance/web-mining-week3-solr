@@ -1,0 +1,137 @@
+[env] JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot
+[env] SOLR_DIR=C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0
+=== 1. (re)create the films collection, _default configset, 2 shards x 2 replicas ===
+Neither --solr-connection, --zk-host or --solr-url parameters, nor SOLR_CONNECTION, ZK_HOST env var provided, so assuming solr url is http://localhost:8983.
+Neither --solr-connection, --zk-host or --solr-url parameters, nor SOLR_CONNECTION, ZK_HOST env var provided, so assuming solr url is http://localhost:8983.
+Neither --solr-connection, --zk-host or --solr-url parameters, nor SOLR_CONNECTION, ZK_HOST env var provided, so assuming solr url is http://localhost:8983.
+WARNING: Using _default configset. Data driven schema functionality is enabled by default, which is
+         NOT RECOMMENDED for production use.
+
+         To turn it off:
+            curl http://localhost:8983/solr/films/config -d '{"set-user-property": {"update.autoCreateFields":"false"}}'
+         Or:
+            bin/solr config -c films -s http://localhost:8983 --action set-user-property --property update.autoCreateFields --value false
+WARN  - 2026-12-08 22:22:36.927; org.apache.solr.common.cloud.SolrZkClient; Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+WARN  - 2026-12-08 22:22:36.938; org.apache.solr.common.cloud.SolrZkClient; Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+Created collection 'films' with 2 shard(s), 2 replica(s) with config-set 'films'
+=== 2. Fix the schema BEFORE indexing ===
+
+======================================================================
+Why touch the schema?  The _default configset is 'schemaless':
+======================================================================
+  Solr guesses a type from the FIRST value it sees. The first film name is
+  '.45', which looks like a number -> the field would become a float and
+  every other title would fail. So we declare `name` ourselves first.
+
+======================================================================
+Add field: name (text_general, single-valued)
+======================================================================
+POST http://localhost:8983/solr/films/schema
+  body: {"add-field": {"name": "name", "type": "text_general", "multiValued": false, "stored": true}}
+
+======================================================================
+Add copy field: every field (*) -> _text_ (the default search field)
+======================================================================
+POST http://localhost:8983/solr/films/schema
+  body: {"add-copy-field": {"source": "*", "dest": "_text_"}}
+=== 3. Index films.json (films.xml / films.csv work too) ===
+Posting files to [base] url http://localhost:8983/solr/films/update...
+Entering auto mode. File endings considered are xml,json,jsonl,csv,pdf,doc,docx,ppt,pptx,xls,xlsx,odt,odp,ods,ott,otp,ots,rtf,htm,html,txt,log
+POSTing file films.json (application/json) to [base]/json/docs
+1 files indexed.
+COMMITting Solr index changes to http://localhost:8983/solr/films/update...
+Time spent: 0:00:06.202
+=== 4. Facets ===
+
+======================================================================
+Sanity checks
+======================================================================
+GET http://localhost:8983/solr/films/select?q=%2A%3A%2A&rows=3
+  numFound = 1100
+   - id=/en/45_2006, name=.45, genre=['Black comedy', 'Thriller', 'Psychological thriller', 'Indie film', 'Action Film', 'Crime Thriller', 'Crime Fiction', 'Drama']
+   - id=/en/9_2005, name=9, genre=['Computer Animation', 'Animation', 'Apocalyptic and post-apocalyptic fiction', 'Science Fiction', 'Short Film', 'Thriller', 'Fantasy']
+   - id=/en/69_2004, name=69, genre=['Japanese Movies', 'Drama']
+
+  keyword 'comedy':
+GET http://localhost:8983/solr/films/select?q=comedy&rows=3
+  numFound = 417
+   - name=Bringing Down the House, genre=['Romantic comedy', 'Screwball comedy', 'Comedy of Errors', 'Crime Comedy', 'Comedy']
+   - name=Funny Ha Ha, genre=['Indie film', 'Romantic comedy', 'Romance Film', 'Mumblecore', 'Comedy-drama', 'Comedy of manners', 'Comedy']
+   - name=Alfie, genre=['Sex comedy', 'Remake', 'Comedy-drama', 'Romance Film', 'Romantic comedy', 'Comedy', 'Drama']
+
+======================================================================
+1. Field facet: how many films per genre?   facet.field=genre_str
+======================================================================
+GET http://localhost:8983/solr/films/select?q=%2A%3A%2A&rows=0&facet=true&facet.field=genre_str
+  facet genre_str:
+    Drama                          552
+    Comedy                         389
+    Romance Film                   270
+    Thriller                       259
+    Action Film                    196
+    Crime Fiction                  170
+    World cinema                   167
+    Indie film                     144
+    Horror                         120
+    Adventure Film                 111
+
+======================================================================
+2. Same facet, only buckets with >= 200 films   facet.mincount=200
+======================================================================
+GET http://localhost:8983/solr/films/select?q=%2A%3A%2A&rows=0&facet=on&facet.field=genre_str&facet.mincount=200
+  facet genre_str:
+    Drama                          552
+    Comedy                         389
+    Romance Film                   270
+    Thriller                       259
+
+======================================================================
+3. Range facet: films per release year over the last 25 years
+======================================================================
+GET http://localhost:8983/solr/films/select?q=%2A%3A%2A&rows=0&facet=true&facet.range=initial_release_date&facet.range.start=NOW%2FYEAR-25YEAR&facet.range.end=NOW&facet.range.gap=%2B1YEAR
+    2001  ####################### 94
+    2002  ############################ 112
+    2003  ############################### 125
+    2004  ######################################### 166
+    2005  ######################################### 167
+    2006  ########################################### 173
+    2007  ########### 45
+    2008  ### 13
+    2009  # 5
+    2010   1
+    2011   0
+    2012   0
+    2013   2
+    2014   0
+    2015   1
+    2016   0
+    2017   0
+    2018   0
+    2019   0
+    2020   0
+    2021   0
+    2022   0
+    2023   0
+    2024   0
+    2025   0
+    2026   0
+
+======================================================================
+4. Pivot facet: genre -> top directors   facet.pivot=genre_str,directed_by_str
+======================================================================
+GET http://localhost:8983/solr/films/select?q=%2A%3A%2A&rows=0&facet=on&facet.pivot=genre_str%2Cdirected_by_str&facet.limit=3
+    Drama             552  ->  Ridley Scott (5), Steven Soderbergh (5), Michael Winterbottom (4)
+    Comedy            389  ->  Adam Shankman (3), Barry Levinson (3), C. B. Harding (3)
+    Romance Film      270  ->  Raj Kanwar (3), Steven Soderbergh (3), Vikram Bhatt (3)
+
+======================================================================
+5. Facets follow the query: genres of films matching 'comedy'
+======================================================================
+GET http://localhost:8983/solr/films/select?q=comedy&rows=0&facet=true&facet.field=genre_str&facet.limit=5
+  facet genre_str:
+    Comedy                         389
+    Drama                          163
+    Romance Film                   136
+    Romantic comedy                93
+    Indie film                     67
+Done (ex2)

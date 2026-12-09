@@ -1,0 +1,28 @@
+
+3. Create the 'sentiment' collection
+
+4. Fields: name (input text) and name_sentiment (model output)
+
+5. Upload model + vocab to Solr's cluster FileStore
+
+6. Register the update processor (Config API)
+
+7. Index reviews THROUGH the processor (?processor=sentimentClassifier)
+
+8. Results: the model's label for each text
+    very good  | that was an awesome movie!
+    very bad   | that movie was bad and terrible
+    very good  | Solr made our search ten times faster, I love it
+    neutral    | the lecture was okay, nothing special
+    very bad   | worst customer service ever, never again
+    good       | pretty good phone but the battery could be better
+    very good  | ce film est magnifique, je l'adore
+    very bad   | phim này hay quá, tôi rất thích
+
+Use it: facet on sentiment, filter to the positive ones
+  facet name_sentiment:
+    very bad                       3
+    very good                      3
+    good                           1
+    neutral                        1
+  positive: ['that was an awesome movie!', 'Solr made our search ten times faster, I love it', 'pretty good phone but the battery could be better', "ce film est magnifique, je l'adore"]

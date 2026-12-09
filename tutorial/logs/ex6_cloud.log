@@ -1,0 +1,31 @@
+
+Live nodes registered in ZooKeeper
+   - localhost:8983_solr
+   - localhost:8987_solr
+   - localhost:7574_solr
+
+Create 'cloudDemo': 3 shards x 2 replicas spread over the cluster
+    shard1   range=80000000-d554ffff    replicas:  localhost:8987(active), *localhost:8983(active)
+    shard2   range=d5550000-2aa9ffff    replicas: *localhost:8983(active),  localhost:8987(active)
+    shard3   range=2aaa0000-7fffffff    replicas: *localhost:8987(active),  localhost:7574(active)
+    (* = shard leader)
+
+Turn OFF schemaless field guessing for this collection (production best practice)
+
+Index 30 docs - the router hashes each id to one shard
+    shard1: 12 docs
+    shard2: 10 docs
+    shard3: 8 docs
+    total: 30
+
+Scale out: ADDREPLICA - give shard1 a copy on a node that does not have one yet
+    shard1   range=80000000-d554ffff    replicas:  localhost:8987(active), *localhost:8983(active),  localhost:7574(active)
+    shard2   range=d5550000-2aa9ffff    replicas: *localhost:8983(active),  localhost:8987(active)
+    shard3   range=2aaa0000-7fffffff    replicas: *localhost:8987(active),  localhost:7574(active)
+    (* = shard leader)
+    -> shard1 now lives on all three nodes; any one node can die and shard1 survives
+
+Fault tolerance: the query still works while asking a single node
+    via :8983 -> numFound=30
+    via :7574 -> numFound=30
+    via :8987 -> numFound=30

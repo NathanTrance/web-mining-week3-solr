@@ -1,0 +1,104 @@
+[env] JAVA_HOME=C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot
+[env] SOLR_DIR=C:\Users\DELL\Desktop\VibeCoding\WebMining\solr\solr-10.1.0
+
+======================================================================
+Re-create the films collection (_default configset)
+======================================================================
+GET http://localhost:8983/solr/admin/collections?action=DELETE&name=films
+GET http://localhost:8983/solr/admin/collections?action=CREATE&name=films&numShards=1&replicationFactor=1
+
+======================================================================
+Schema changes BEFORE indexing
+======================================================================
+POST http://localhost:8983/solr/films/schema
+  body: {"add-field-type": {"name": "knn_vector_10", "class": "solr.DenseVectorField", "vectorDimension": 10, "similarityFunction": "cosine", "knnAlgorithm": "hnsw"}, "add-field": [{"name": "film_vector", "ty
+
+======================================================================
+Index example/films/films.json (1100 films)
+======================================================================
+  indexed 1100 films
+
+======================================================================
+Where does the query vector come from?
+======================================================================
+GET http://localhost:8983/solr/films/query?q=name%3A%28%22Finding+Nemo%22+OR+%22Bee+Movie%22+OR+%22Harry+Potter+and+the+Chamber+of+Secrets%22%29&fl=name%2Cfilm_vector
+   Harry Potter and the Chamber of Secrets       [-0.276, -0.144, -0.113, 0.275]...
+   Finding Nemo                                  [-0.117, 0.042, -0.132, 0.526]...
+   Bee Movie                                     [-0.143, 0.131, -0.191, 0.45]...
+   average of the three -> [-0.1784,0.0096,-0.1455,0.4167,-0.1148,-0.0053,-0.0651,-0.0415,0.0859,-0.1789]
+
+======================================================================
+1. kNN: 10 films closest to the user's taste vector
+======================================================================
+GET http://localhost:8983/solr/films/query?fl=name%2Cscore&q=%7B%21knn+f%3Dfilm_vector+topK%3D10%7D%5B-0.1784%2C0.0096%2C-0.1455%2C0.4167%2C-0.1148%2C-0.0053%2C-0.0651%2C-0.0415%2C0.0859%2C-0.1789%5D
+  numFound = 10
+   - name=Finding Nemo, score=0.9829227
+   - name=Bambi II, score=0.9818323
+   - name=Cats &amp; Dogs, score=0.9749193
+   - name=Bee Movie, score=0.97307575
+   - name=Fantastic Mr. Fox, score=0.9715384
+   - name=Curious George, score=0.9709003
+   - name=Eight Below, score=0.9636903
+   - name=Chicken Little, score=0.96324444
+   - name=Bolt, score=0.96001357
+   - name=Batman: Mystery of the Batwoman, score=0.95019096
+
+======================================================================
+2. Same, but hide films the user already watched (fq)
+======================================================================
+GET http://localhost:8983/solr/films/query?fl=name%2Cscore&q=%7B%21knn+f%3Dfilm_vector+topK%3D10%7D%5B-0.1784%2C0.0096%2C-0.1455%2C0.4167%2C-0.1148%2C-0.0053%2C-0.0651%2C-0.0415%2C0.0859%2C-0.1789%5D&fq=-id%3A%28%22%2Fen%2Ffinding_nemo%22+%22%2Fen%2Fbee_movie%22+%22%2Fen%2Fharry_potter_and_the_chamber_of_secrets_2002%22%29
+  numFound = 10
+   - name=Bambi II, score=0.9818323
+   - name=Cats &amp; Dogs, score=0.9749193
+   - name=Fantastic Mr. Fox, score=0.9715384
+   - name=Curious George, score=0.9709003
+   - name=Eight Below, score=0.9636903
+   - name=Chicken Little, score=0.96324444
+   - name=Bolt, score=0.96001357
+   - name=Batman: Mystery of the Batwoman, score=0.95019096
+   - name=Flushed Away, score=0.9476459
+   - name=An Extremely Goofy Movie, score=0.9378092
+
+======================================================================
+3. Seed query: pre-filter HNSW entry points to genre:Family
+======================================================================
+GET http://localhost:8983/solr/films/query?fl=name%2Cscore&q=%7B%21knn+f%3Dfilm_vector+topK%3D10+seedQuery%3D%24seedQuery%7D%5B-0.1784%2C0.0096%2C-0.1455%2C0.4167%2C-0.1148%2C-0.0053%2C-0.0651%2C-0.0415%2C0.0859%2C-0.1789%5D&seedQuery=genre%3AFamily
+  numFound = 10
+   - name=Finding Nemo, score=0.9829227
+   - name=Bambi II, score=0.9818323
+   - name=Cats &amp; Dogs, score=0.9749193
+   - name=Bee Movie, score=0.97307575
+   - name=Fantastic Mr. Fox, score=0.9715384
+   - name=Curious George, score=0.9709003
+   - name=Eight Below, score=0.9636903
+   - name=Chicken Little, score=0.96324444
+   - name=Bolt, score=0.96001357
+   - name=Batman: Mystery of the Batwoman, score=0.95019096
+
+======================================================================
+4. Re-rank: keyword search 'animation', top 5 re-scored by vector similarity
+======================================================================
+GET http://localhost:8983/solr/films/query?fl=name%2Cscore&q=genre%3Aanimation&rqq=%7B%21knn+f%3Dfilm_vector+topK%3D10000%7D%5B-0.1784%2C0.0096%2C-0.1455%2C0.4167%2C-0.1148%2C-0.0053%2C-0.0651%2C-0.0415%2C0.0859%2C-0.1789%5D&rq=%7B%21rerank+reRankQuery%3D%24rqq+reRankDocs%3D5+reRankWeight%3D2%7D
+  numFound = 60
+   - name=Digital Monster X-Evolution, score=3.5721457
+   - name=Beowulf, score=3.5453153
+   - name=Franklin and the Turtle Lake Treasure, score=3.47349
+   - name=Franklin's Magic Christmas, score=3.419748
+   - name=Franklin and the Green Knight, score=3.392218
+
+======================================================================
+5. kNN as a FILTER: 'cinderella' films inside the 50 nearest neighbours
+======================================================================
+GET http://localhost:8983/solr/films/query?fl=name%2Cscore&q=name%3Acinderella&fq=%7B%21knn+f%3Dfilm_vector+topK%3D50%7D%5B-0.1784%2C0.0096%2C-0.1455%2C0.4167%2C-0.1148%2C-0.0053%2C-0.0651%2C-0.0415%2C0.0859%2C-0.1789%5D
+  numFound = 1
+   - name=Cinderella III: A Twist in Time, score=1.7027259
+
+======================================================================
+6. Hybrid: 'batman' scored 70% keyword (BM25) + 30% vector similarity
+======================================================================
+GET http://localhost:8983/solr/films/query?fl=name%2Cscore%2C%24q_lexical%2C%24q_vector%2C%24score_combined&q=name%3Abatman&q_lexical=%7B%21edismax+v%3D%24q%7D&q_vector=%7B%21knn+f%3Dfilm_vector+topK%3D10000%7D%5B-0.1784%2C0.0096%2C-0.1455%2C0.4167%2C-0.1148%2C-0.0053%2C-0.0651%2C-0.0415%2C0.0859%2C-0.1789%5D&score_combined=sum%28mul%28scale%28%24q_lexical%2C0%2C1%29%2C0.7%29%2Cmul%28scale%28%24q_vector%2C0%2C1%29%2C0.3%29%29&sort=%24score_combined+desc
+  numFound = 4
+   - name=Batman Begins, $q_lexical=2.76023, $q_vector=0.80699813, $score_combined=0.93954223
+   - name=Batman: Dead End, $q_lexical=2.3515642, $q_vector=0.7887069, $score_combined=0.6805275
+   - name=Batman: Mystery of the Batwoman, $q_lexical=1.8143244, $q_vector=0.95019096, $score_combined=0.4037807
+   - name=Batman Beyond: Return of the Joker, $q_lexical=1.6283207, $q_vector=0.8922177, $score_combined=0.2688286
